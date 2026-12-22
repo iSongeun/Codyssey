@@ -2,7 +2,7 @@
   "name": "트랙C 의류 광고 콘텐츠 자동 생성",
   "nodes": [
     {
-      "id": "875f0d29-f8c8-48b8-8786-086369fae494",
+      "id": "1bb9db61-fc8e-4620-8906-b592a8ebc1c7",
       "name": "설명",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -18,7 +18,7 @@
       }
     },
     {
-      "id": "aa8a42fe-b623-44c0-91cc-a6558dc8d687",
+      "id": "799f431d-d937-49c1-adc2-6f6fdcfe3202",
       "name": "폼 입력",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -26,7 +26,7 @@
         0,
         300
       ],
-      "webhookId": "3326c324-a5b6-49fc-8473-83dc24b190c9",
+      "webhookId": "cff0ec84-1126-4ef0-bca2-6722f5ba5efb",
       "parameters": {
         "formTitle": "트랙 C · 의류 광고 콘텐츠 만들기",
         "formDescription": "쇼핑 공유 링크를 넣으면 X·스레드·인스타그램·블로그 글과 대표 이미지를 만들어 노션에 저장해요.\n무신사처럼 페이지가 막혀 있는 쇼핑몰이 있어서, 상품명 · 가격도 같이 적어 주면 글이 정확해져요.",
@@ -82,7 +82,7 @@
       "notesInFlow": true
     },
     {
-      "id": "851e32a3-4231-453f-96fe-32af0e42d3cf",
+      "id": "68714d35-fb7b-4933-a3f4-fc0cd2c100f5",
       "name": "입력 프롬프트 조립",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -97,7 +97,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a64bb6b6-7a35-425b-aa6f-406790e5a67b",
+      "id": "302c3fa4-4b69-4111-9e0a-d6f71dc9bb8c",
       "name": "입력 정리 (Gemini)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -124,7 +124,7 @@
       "notesInFlow": true
     },
     {
-      "id": "49185dd2-0c1c-4a9c-8972-9daf73cf8b0a",
+      "id": "3652a5b5-d4c7-4c22-a24a-d13a1b39c2b5",
       "name": "JSON 파싱 · 글 프롬프트 조립",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -133,13 +133,13 @@
         300
       ],
       "parameters": {
-        "jsCode": "// [4] JSON 파싱 · 글 프롬프트 조립\n// 입력 정리 결과(JSON)를 읽고, X·스레드·인스타그램·블로그 글 생성 요청 본문 4개를 만든다.\n\nconst res = $input.first().json;\nconst raw = (res.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');\nconst cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();\nconst start = cleaned.indexOf('{');\nconst end = cleaned.lastIndexOf('}');\n\nlet info;\ntry {\n  info = JSON.parse(cleaned.slice(start, end + 1));\n} catch (e) {\n  throw new Error('입력 정리 결과를 JSON으로 읽지 못했어요: ' + cleaned.slice(0, 300));\n}\n\n// 노션 선택 항목이 비지 않도록 기본값을 채운다.\nconst SHOPS = ['지그재그', '무신사', '29cm', '쿠팡'];\ninfo.shops = (Array.isArray(info.shops) ? info.shops : []).filter((s) => SHOPS.includes(s));\ninfo.products = Array.isArray(info.products) ? info.products : [];\ninfo.productCount = Number(info.productCount) || info.products.length || 1;\ninfo.recommendType = info.recommendType || (info.productCount > 1 ? '코디 큐레이션' : '단독 추천');\ninfo.revenueType = info.revenueType || '혼합';\ninfo.category = info.category || '옷';\ninfo.productSummary = info.productSummary || `${info.category} 추천`;\ninfo.boughtProduct = info.boughtProduct || '';\ninfo.disclosure = info.disclosure || '';\n\nconst { input, config } = $('입력 프롬프트 조립').first().json;\nconst infoText = JSON.stringify(info, null, 2);\n\n// 시스템 프롬프트 (내 말투 가이드)\nconst VOICE = `너는 사용자의 말투를 그대로 따라 쓰는 대필 작가다.\n\n[내 말투 — 톤이 '내 말투'일 때]\n- 반말·음슴체(~함, ~음, ~거 같음), 짧고 가벼운 문장, 친구한테 공유하듯.\n- '느좋' 같은 유행어는 괜찮고, 과장된 광고 문구(최고, 인생템, 품절 임박 등)는 쓰지 않는다.\n- 플랫폼별로 주어진 틀을 최대한 그대로 따른다.\n- 틀의 [ ] 자리에 상품명을 넣을 때 뒤의 조사(이/가, 은/는, 을/를, 이랑/랑)를 받침에 맞게 고친다. (예: 패딩이 제일 끌림, 니트가 제일 끌림)\n[톤이 '전문'일 때]\n- 같은 구조를 유지하되 스타일리스트 관점에서 핏·소재·코디법을 짚는 신뢰감 있는 존댓말로 쓴다.\n\n[공통 규칙]`;\n\nconst SYSTEM_WITH_BOUGHT = `${VOICE}\n1. 정리된 상품 정보와 메모에 있는 사실만 쓴다. 소재·가격·할인·후기를 지어내지 않는다.\n2. '샀어'는 boughtProduct가 있을 때만 쓴다. 비어 있으면 favoriteProduct로 '제일 끌림'이라고 쓴다.\n3. 광고 표기는 플랫폼 규칙대로 반드시 넣는다.\n4. 결과물 본문만 출력한다. 설명, 따옴표, 코드블록 금지.`;\n\nconst SYSTEM_BASIC = `${VOICE}\n1. 정리된 상품 정보와 메모에 있는 사실만 쓴다. 소재·가격·할인·후기를 지어내지 않는다.\n2. 광고 표기는 플랫폼 규칙대로 반드시 넣는다.\n3. 결과물 본문만 출력한다. 설명, 따옴표, 코드블록 금지.`;\n\nconst head = `[톤] ${input.tone}\n[정리된 상품 정보]\n${infoText}\n[메모] ${input.memo}`;\n\nconst X_TEXT = `[톤] ${input.tone}\n[정리된 상품 정보]\n${info.category} / ${info.recommendType}\n${infoText}\n[메모] ${input.memo}\n\n[작성할 플랫폼: X]\n아래 틀을 따른다.\n#광고 지금 사야 하는 [category] 모음집. 느좋만 모아봄\n다들 추천해줄 거 있어?\n난 이 중에서 [boughtProduct] 이거 샀어~~! (비어 있으면: 난 이 중에서 [favoriteProduct]가 제일 끌림~~!)\n[첫 번째 상품 url]\n\n- 상품이 1개면 첫 줄을 '#광고 지금 사야 하는 [category] 하나 발견함. 느좋임'으로, 셋째 줄은 '난 이거 샀어~~!' 또는 '난 이거 당장 살 듯~~!'으로 바꾼다.\n- 한글 기준 공백 포함 110자 이내(url 제외). url은 1개만.`;\n\nconst THREADS_TEXT = `${head}\n\n[작성할 플랫폼: 스레드]\n아래 틀을 따른다.\n[광고] 지금 사야 하는 [category] 모음집. 느좋만 모아봄\n다들 추천해줄 거 있어?\n난 이 중에서 [boughtProduct] 이거 샀어~~! (비어 있으면: 난 이 중에서 [favoriteProduct]가 제일 끌림~~!)\n\n1. [상품명] [url]\n2. [상품명] [url]\n...\n#[category 해시태그 1개]\n\n- 상품이 1개면 첫 줄을 '[광고] 지금 사야 하는 [category] 하나 발견함. 느좋임'으로 바꾸고 번호 목록 대신 상품명과 url 한 줄.\n- 전체 500자 이내.`;\n\nconst INSTA_TEXT = `${head}\n\n[작성할 플랫폼: 인스타그램]\n아래 틀을 따른다.\n지금 사야 하는 [category] 모음\n\n1. [상품명]\n[shortDesc]\n[url]\n\n2. [상품명]\n[shortDesc]\n[url]\n...\n\n#광고 #[해시태그] ... (총 9~11개, 한 줄. 아이템·스타일·계절 관련 한국어 해시태그)\n\n- 상품이 1개면 첫 줄을 '지금 사야 하는 [category]'로 바꾸고 번호는 붙이지 않는다.`;\n\nconst BLOG_TEXT = `${head}\n[광고 문장] ${info.disclosure}\n\n[작성할 플랫폼: 블로그]\n아래 틀을 따른다.\n제목: [30자 이내, 예: 요즘 사고 싶은 [category] 리스트]\n[광고 문장]\n\n요즘 [category] 하나 필요해서 사고 싶었는데 한번 리스트 뽑아봄\n\n## 1. [상품명]\n이거는 [feature]이랑 [detail] 있어서 [matchItem]이랑 매치하기 좋을 거 같음\n(이 문장을 중심으로 음슴체 2~4문장. 코디 팁이나 어울리는 상황을 덧붙임)\n[url]\n\n## 2. [상품명]\n...\n\n(마지막 줄 전에 한 줄 총평)\n[광고 문장]\n\n- 상품이 1개면 도입을 '요즘 [category] 하나 필요해서 찾다가 이거 발견함'으로 바꾸고, 소제목을 '## 이거 고른 이유', '## 코디는 이렇게', '## 이런 사람한테 추천'으로 나눈다.\n- 전체 공백 포함 500~1800자.`;\n\nconst makeBody = (system, text) => ({\n  system_instruction: { parts: [{ text: system }] },\n  contents: [{ role: 'user', parts: [{ text }] }],\n  generationConfig: { temperature: 0.7 },\n});\n\nconst bodies = {\n  x: makeBody(SYSTEM_WITH_BOUGHT, X_TEXT),\n  threads: makeBody(SYSTEM_WITH_BOUGHT, THREADS_TEXT),\n  insta: makeBody(SYSTEM_BASIC, INSTA_TEXT),\n  blog: makeBody(SYSTEM_BASIC, BLOG_TEXT),\n  image: {\n    contents: [{ role: 'user', parts: [{ text: info.imagePrompt || `fashion editorial photo of ${info.category}, no text, no logos, no brand names, face not visible, natural light, 4:5 vertical composition` }] }],\n    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:5' } },\n  },\n};\n\nreturn [{ json: { info, bodies, config } }];\n"
+        "jsCode": "// [4] JSON 파싱 · 글 프롬프트 조립\n// 입력 정리 결과(JSON)를 읽고, X·스레드·인스타그램·블로그 글 생성 요청 본문 4개를 만든다.\n\nconst res = $input.first().json;\nconst raw = (res.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');\nconst cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();\nconst start = cleaned.indexOf('{');\nconst end = cleaned.lastIndexOf('}');\n\nlet info;\ntry {\n  info = JSON.parse(cleaned.slice(start, end + 1));\n} catch (e) {\n  throw new Error('입력 정리 결과를 JSON으로 읽지 못했어요: ' + cleaned.slice(0, 300));\n}\n\n// 노션 선택 항목이 비지 않도록 기본값을 채운다.\nconst SHOPS = ['지그재그', '무신사', '29cm', '쿠팡'];\ninfo.shops = (Array.isArray(info.shops) ? info.shops : []).filter((s) => SHOPS.includes(s));\ninfo.products = Array.isArray(info.products) ? info.products : [];\ninfo.productCount = Number(info.productCount) || info.products.length || 1;\ninfo.recommendType = info.recommendType || (info.productCount > 1 ? '코디 큐레이션' : '단독 추천');\ninfo.revenueType = info.revenueType || '혼합';\ninfo.category = info.category || '옷';\ninfo.productSummary = info.productSummary || `${info.category} 추천`;\ninfo.boughtProduct = info.boughtProduct || '';\ninfo.disclosure = info.disclosure || '';\n\nconst { input, config } = $('입력 프롬프트 조립').first().json;\nconst infoText = JSON.stringify(info, null, 2);\n\n// 시스템 프롬프트 (내 말투 가이드)\nconst VOICE = `너는 사용자의 말투를 그대로 따라 쓰는 대필 작가다.\n\n[내 말투 — 톤이 '내 말투'일 때]\n- 반말·음슴체(~함, ~음, ~거 같음), 짧고 가벼운 문장, 친구한테 공유하듯.\n- '느좋' 같은 유행어는 괜찮고, 과장된 광고 문구(최고, 인생템, 품절 임박 등)는 쓰지 않는다.\n- 플랫폼별로 주어진 틀을 최대한 그대로 따른다.\n- 틀의 [ ] 자리에 상품명을 넣을 때 뒤의 조사(이/가, 은/는, 을/를, 이랑/랑)를 받침에 맞게 고친다. (예: 패딩이 제일 끌림, 니트가 제일 끌림)\n- 정리된 상품 정보의 문장(feature, detail, shortDesc)을 그대로 옮기지 않는다. '~와 ~로 ~을 갖춘' 같은 글말은 '~라서', '~있어서'처럼 말하듯 풀어 쓴다.\n- [ ] 자리에는 짧은 명사구만 넣는다. 넣고 나서 문장이 길거나 어색하면 두 문장으로 나눈다.\n- 상품이 1개(productCount 1)면 '이 중에서', '모음집', '리스트', '다 ~'처럼 여러 개를 전제한 말을 쓰지 않는다.\n[톤이 '전문'일 때]\n- 같은 구조를 유지하되 스타일리스트 관점에서 핏·소재·코디법을 짚는 신뢰감 있는 존댓말로 쓴다.\n\n[공통 규칙]`;\n\nconst SYSTEM_WITH_BOUGHT = `${VOICE}\n1. 정리된 상품 정보와 메모에 있는 사실만 쓴다. 소재·가격·할인·후기를 지어내지 않는다.\n2. '샀어'는 boughtProduct가 있을 때만 쓴다. 비어 있으면 favoriteProduct로 '제일 끌림'이라고 쓴다.\n3. 광고 표기는 플랫폼 규칙대로 반드시 넣는다.\n4. 결과물 본문만 출력한다. 설명, 따옴표, 코드블록 금지.`;\n\nconst SYSTEM_BASIC = `${VOICE}\n1. 정리된 상품 정보와 메모에 있는 사실만 쓴다. 소재·가격·할인·후기를 지어내지 않는다.\n2. 광고 표기는 플랫폼 규칙대로 반드시 넣는다.\n3. 결과물 본문만 출력한다. 설명, 따옴표, 코드블록 금지.`;\n\nconst head = `[톤] ${input.tone}\n[정리된 상품 정보]\n${infoText}\n[메모] ${input.memo}`;\n\nconst X_TEXT = `[톤] ${input.tone}\n[정리된 상품 정보]\n${info.category} / ${info.recommendType}\n${infoText}\n[메모] ${input.memo}\n\n[작성할 플랫폼: X]\n아래 틀을 따른다.\n#광고 지금 사야 하는 [category] 모음집. 느좋만 모아봄\n다들 추천해줄 거 있어?\n난 이 중에서 [boughtProduct] 이거 샀어~~! (비어 있으면: 난 이 중에서 [favoriteProduct]가 제일 끌림~~!)\n[첫 번째 상품 url]\n\n- 상품이 1개면 첫 줄을 '#광고 지금 사야 하는 [category] 하나 발견함. 느좋임'으로, 셋째 줄은 '난 이거 샀어~~!' 또는 '난 이거 당장 살 듯~~!'으로 바꾼다.\n- 한글 기준 공백 포함 110자 이내(url 제외). url은 1개만.`;\n\nconst THREADS_TEXT = `${head}\n\n[작성할 플랫폼: 스레드]\n아래 틀을 따른다.\n[광고] 지금 사야 하는 [category] 모음집. 느좋만 모아봄\n다들 추천해줄 거 있어?\n난 이 중에서 [boughtProduct] 이거 샀어~~! (비어 있으면: 난 이 중에서 [favoriteProduct]가 제일 끌림~~!)\n\n1. [상품명] [url]\n2. [상품명] [url]\n...\n#[category 해시태그 1개]\n\n- 상품이 1개면 첫 줄을 '[광고] 지금 사야 하는 [category] 하나 발견함. 느좋임'으로, 셋째 줄은 '난 이거 샀어~~!' 또는 '난 이거 당장 살 듯~~!'으로 바꾸고('이 중에서' 금지), 번호 목록 대신 상품명과 url 한 줄.\n- 전체 500자 이내.`;\n\nconst INSTA_TEXT = `${head}\n\n[작성할 플랫폼: 인스타그램]\n아래 틀을 따른다.\n지금 사야 하는 [category] 모음\n\n1. [상품명]\n[shortDesc]\n[url]\n\n2. [상품명]\n[shortDesc]\n[url]\n...\n\n#광고 #[해시태그] ... (총 9~11개, 한 줄. 아이템·스타일·계절 관련 한국어 해시태그)\n\n- 상품이 1개면 첫 줄을 '지금 사야 하는 [category]'로 바꾸고 번호는 붙이지 않는다.`;\n\nconst BLOG_TEXT = `${head}\n[광고 문장] ${info.disclosure}\n\n[작성할 플랫폼: 블로그]\n아래 틀을 따른다.\n제목: [30자 이내, 예: 요즘 사고 싶은 [category] 리스트]\n[광고 문장]\n\n요즘 [category] 하나 필요해서 사고 싶었는데 한번 리스트 뽑아봄\n\n## 1. [상품명]\n이거는 [feature를 줄인 짧은 명사구]라서 [matchItem]이랑 매치하기 좋을 거 같음\n(이 문장을 중심으로 음슴체 2~4문장. [detail]은 다음 문장에 따로 쓰고, 코디 팁이나 어울리는 상황을 덧붙임)\n[url]\n\n## 2. [상품명]\n...\n\n(마지막 줄 전에 한 줄 총평)\n[광고 문장]\n\n- 상품이 1개면 도입을 '요즘 [category] 하나 필요해서 찾다가 이거 발견함'으로 바꾸고, 소제목을 '## 이거 고른 이유', '## 코디는 이렇게', '## 이런 사람한테 추천'으로 나눈다. '이거 고른 이유'에서는 특징 1개, 디테일 1개를 한 문장씩 나눠 말하듯 쓴다.\n- 전체 공백 포함 500~1800자.`;\n\nconst makeBody = (system, text) => ({\n  system_instruction: { parts: [{ text: system }] },\n  contents: [{ role: 'user', parts: [{ text }] }],\n  generationConfig: { temperature: 0.7 },\n});\n\nconst bodies = {\n  x: makeBody(SYSTEM_WITH_BOUGHT, X_TEXT),\n  threads: makeBody(SYSTEM_WITH_BOUGHT, THREADS_TEXT),\n  insta: makeBody(SYSTEM_BASIC, INSTA_TEXT),\n  blog: makeBody(SYSTEM_BASIC, BLOG_TEXT),\n  image: {\n    contents: [{ role: 'user', parts: [{ text: info.imagePrompt || `fashion editorial photo of ${info.category}, no text, no logos, no brand names, face not visible, natural light, 4:5 vertical composition` }] }],\n    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:5' } },\n  },\n};\n\nreturn [{ json: { info, bodies, config } }];\n"
       },
       "notes": "[4] JSON 파싱 + 플랫폼별 프롬프트",
       "notesInFlow": true
     },
     {
-      "id": "c7e5069d-1dae-4f30-bb2a-aa33e822376a",
+      "id": "25bba6ef-2932-4b6f-b3af-b9fb5e6f7a87",
       "name": "X 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -166,7 +166,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5c6300fe-d14f-420c-a400-a1694a15b7fa",
+      "id": "0d9bdc03-779e-46ef-8b3f-e08ec54c8ba8",
       "name": "스레드 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -193,7 +193,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ec1721b5-9468-4c31-a5c1-ba0e8cfa2f54",
+      "id": "f7167f7b-a622-4de4-8a21-e6049b4ba364",
       "name": "인스타그램 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -220,7 +220,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f14469f3-98f5-4b20-ae04-3f0f3026f364",
+      "id": "d9b6e88b-ad8c-4844-a4f5-c593727ca108",
       "name": "블로그 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -247,7 +247,7 @@
       "notesInFlow": true
     },
     {
-      "id": "90497102-0e13-4b56-9bfa-0950ea0cc639",
+      "id": "d84f3b43-a159-4716-aa9a-9987bf06d51f",
       "name": "대표 이미지 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -274,7 +274,7 @@
       "notesInFlow": true
     },
     {
-      "id": "525961be-f4ac-4753-ab1e-7302746787ef",
+      "id": "422d76bb-08af-411c-b4b2-74cb52d1582c",
       "name": "이미지 파일 변환",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -289,7 +289,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7b24798f-52eb-4b7c-93a3-e17c5461dfee",
+      "id": "f037e672-99d2-41bb-aee7-ce47012d3708",
       "name": "드라이브 업로드",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
@@ -318,7 +318,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0671bbc0-c3f9-4496-a0e0-39b557ef6bf0",
+      "id": "d2a9987b-3c63-4885-8845-cbb04730969d",
       "name": "공유 링크",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
@@ -346,7 +346,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4da05180-554e-440b-8cb1-9c094ed74fe5",
+      "id": "98c189ba-faa2-4fed-bf02-7f4db4fdd5fc",
       "name": "노션 4행 준비",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -361,7 +361,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1b1520fc-c1cb-40c1-ab59-23c971d58511",
+      "id": "0359af33-b243-4eb6-8892-2f6e0bdfa1b1",
       "name": "노션 저장",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
