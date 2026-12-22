@@ -2,7 +2,7 @@
   "name": "트랙C 의류 광고 콘텐츠 자동 생성",
   "nodes": [
     {
-      "id": "1bb9db61-fc8e-4620-8906-b592a8ebc1c7",
+      "id": "ef58b8d8-e0ad-4c67-83d5-1ebaff96d9bf",
       "name": "설명",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -18,7 +18,7 @@
       }
     },
     {
-      "id": "799f431d-d937-49c1-adc2-6f6fdcfe3202",
+      "id": "a63f9d5a-d2b6-49e3-8265-ce3f4f0e33dd",
       "name": "폼 입력",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -26,7 +26,7 @@
         0,
         300
       ],
-      "webhookId": "cff0ec84-1126-4ef0-bca2-6722f5ba5efb",
+      "webhookId": "d5e45844-3943-47ac-b361-0506144b0c79",
       "parameters": {
         "formTitle": "트랙 C · 의류 광고 콘텐츠 만들기",
         "formDescription": "쇼핑 공유 링크를 넣으면 X·스레드·인스타그램·블로그 글과 대표 이미지를 만들어 노션에 저장해요.\n무신사처럼 페이지가 막혀 있는 쇼핑몰이 있어서, 상품명 · 가격도 같이 적어 주면 글이 정확해져요.",
@@ -82,7 +82,7 @@
       "notesInFlow": true
     },
     {
-      "id": "68714d35-fb7b-4933-a3f4-fc0cd2c100f5",
+      "id": "34e512c1-ed8c-45a6-b43d-c52a8337c172",
       "name": "입력 프롬프트 조립",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -97,7 +97,7 @@
       "notesInFlow": true
     },
     {
-      "id": "302c3fa4-4b69-4111-9e0a-d6f71dc9bb8c",
+      "id": "ea647e53-b400-48ce-9a6f-6e011b14e1a7",
       "name": "입력 정리 (Gemini)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -124,7 +124,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3652a5b5-d4c7-4c22-a24a-d13a1b39c2b5",
+      "id": "148a8b2c-64a6-455f-91b0-f051cd33869b",
       "name": "JSON 파싱 · 글 프롬프트 조립",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -139,7 +139,7 @@
       "notesInFlow": true
     },
     {
-      "id": "25bba6ef-2932-4b6f-b3af-b9fb5e6f7a87",
+      "id": "d7ba3f65-8f3d-4021-ba60-9fa4592bf267",
       "name": "X 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -166,7 +166,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0d9bdc03-779e-46ef-8b3f-e08ec54c8ba8",
+      "id": "13cd443a-b6d4-4916-a08d-1fca127b0327",
       "name": "스레드 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -193,7 +193,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f7167f7b-a622-4de4-8a21-e6049b4ba364",
+      "id": "d391a8ee-f96c-4ce7-8863-ac934917aad0",
       "name": "인스타그램 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -220,7 +220,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d9b6e88b-ad8c-4844-a4f5-c593727ca108",
+      "id": "e29c7859-d3a7-45a6-9bdd-ed7b3e4ac2a9",
       "name": "블로그 글 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -247,7 +247,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d84f3b43-a159-4716-aa9a-9987bf06d51f",
+      "id": "429a51e8-b1e0-4187-b019-9f82a5f3305a",
       "name": "대표 이미지 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -274,7 +274,7 @@
       "notesInFlow": true
     },
     {
-      "id": "422d76bb-08af-411c-b4b2-74cb52d1582c",
+      "id": "8d2aa896-1d3c-4a0f-ac36-b853db53a5ec",
       "name": "이미지 파일 변환",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -289,7 +289,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f037e672-99d2-41bb-aee7-ce47012d3708",
+      "id": "f98f0106-9ae9-4b19-9aea-872b3fb76ec1",
       "name": "드라이브 업로드",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
@@ -308,8 +308,8 @@
         "folderId": {
           "__rl": true,
           "mode": "list",
-          "value": "root",
-          "cachedResultName": "/ (Root folder)"
+          "value": "1RunAl3V1FhdfHQTyzY82JtpLFn7YqK67",
+          "cachedResultName": "트랙C 대표이미지"
         },
         "inputDataFieldName": "data",
         "options": {}
@@ -318,7 +318,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d2a9987b-3c63-4885-8845-cbb04730969d",
+      "id": "eb303ac0-f485-4296-bc13-0e4b7364dd10",
       "name": "공유 링크",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
@@ -346,7 +346,7 @@
       "notesInFlow": true
     },
     {
-      "id": "98c189ba-faa2-4fed-bf02-7f4db4fdd5fc",
+      "id": "d06c619b-02a1-4b93-b025-3d6729314d87",
       "name": "노션 4행 준비",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -361,7 +361,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0359af33-b243-4eb6-8892-2f6e0bdfa1b1",
+      "id": "247b2ae2-a622-4acd-9a8d-eef24f766b2d",
       "name": "노션 저장",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
